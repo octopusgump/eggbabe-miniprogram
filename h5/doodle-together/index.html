@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>一起画 · eggbabe</title>
+  <script src="./wechat-h5-guard.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="doodle-app" class="doodle-app">
+    <!-- 标准轻提示层（对齐 eggbabe inline-notice） -->
+    <div id="inline-notice" class="inline-notice" role="status" aria-live="polite" hidden>
+      <span id="inline-notice-text" class="inline-notice__text"></span>
+    </div>
+
+    <!-- 顶栏（embed=1 内嵌时自动隐藏） -->
+    <header id="doodle-topbar" class="doodle-topbar">
+      <button id="btn-back" class="topbar-back" type="button" aria-label="返回">
+        <span class="topbar-chevron" aria-hidden="true"></span>
+      </button>
+      <h1 class="topbar-title">一起画</h1>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </header>
+
+    <!-- 顶部辅助条：再看一眼 & 换一件 -->
+    <div class="chrome-bar">
+      <button id="btn-look-again" class="chrome-pill" type="button" aria-live="polite">
+        <span id="look-pill-text">再看一眼 · 3/3</span>
+      </button>
+      <button id="btn-reroll-prop" class="chrome-pill chrome-pill--ghost" type="button">
+        换一件
+      </button>
+    </div>
+
+    <!-- 画纸主舞台 -->
+    <main class="stage-wrap">
+      <div id="paper-stage" class="paper-stage">
+        <div class="paper-board">
+          <div class="paper-dash"></div>
+          <div class="paper-meta">
+            <span id="paper-target-tag" class="paper-tag">自然拾光</span>
+            <span id="paper-stroke-hint" class="paper-hint">先看看轮廓</span>
+          </div>
+        </div>
+
+        <!-- 5 秒简笔线稿参考层 -->
+        <div id="peek-layer" class="peek-layer" aria-hidden="false">
+          <div class="peek-card">
+            <span id="peek-badge" class="peek-badge">先看 5 秒记住轮廓</span>
+            <div class="peek-sketch-box">
+              <img id="peek-sketch-img" class="peek-sketch-img" alt="临摹线稿" />
+            </div>
+            <h2 id="peek-prop-name" class="peek-name">银杏叶</h2>
+            <p class="peek-caption">不用画得一模一样，凭印象画出大概样子就好</p>
+            <div class="peek-progress" aria-hidden="true">
+              <div id="peek-progress-fill" class="peek-progress__fill"></div>
+            </div>
+            <button id="btn-skip-peek" class="primary-pill primary-pill--compact" type="button">记住了，开始画</button>
+          </div>
+        </div>
+
+        <!-- 2D 绘画画布 -->
+        <div id="canvas-slot" class="canvas-slot">
+          <canvas id="doodle-canvas" class="doodle-canvas"></canvas>
+        </div>
+
+        <!-- 右侧撤销 / 清空操作轨 -->
+        <div id="action-rail" class="action-rail is-dimmed">
+          <button id="btn-undo" class="rail-btn" type="button" disabled aria-label="撤销一步">
+            <img id="icon-undo" src="./assets/tools/tool_undo_disabled.png" alt="" />
+            <span>撤销</span>
+          </button>
+          <button id="btn-clear" class="rail-btn" type="button" disabled aria-label="清空画面">
+            <img id="icon-clear" src="./assets/tools/tool_clear_disabled.png" alt="" />
+            <span>清空</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部操作与画具区 -->
+    <footer id="doodle-footer" class="doodle-footer is-dimmed">
+      <button id="btn-finish-draw" class="primary-pill finish-btn" type="button" hidden>画好了</button>
+
+      <section class="tool-panel" aria-label="画具面板">
+        <div id="subpanel-brush" class="tool-subpanel">
+          <div class="subpanel-row">
+            <span class="subpanel-label">粗细</span>
+            <div id="brush-size-list" class="size-pill-row"></div>
+          </div>
+          <div class="subpanel-row">
+            <span class="subpanel-label">颜色</span>
+            <div id="brush-color-list" class="color-swatch-row"></div>
+          </div>
+        </div>
+
+        <div id="subpanel-eraser" class="tool-subpanel" hidden>
+          <div class="subpanel-row">
+            <span class="subpanel-label">橡皮</span>
+            <div id="eraser-size-list" class="size-pill-row"></div>
+          </div>
+        </div>
+
+        <div id="subpanel-sticker" class="tool-subpanel" hidden>
+          <div class="subpanel-row">
+            <span class="subpanel-label">轻点画纸盖上小印章</span>
+            <div id="sticker-list" class="sticker-pill-row"></div>
+          </div>
+        </div>
+
+        <div class="tool-switch-row" role="tablist" aria-label="切换画具">
+          <button class="tool-btn is-selected" type="button" data-tool="brush" role="tab" aria-selected="true">
+            <span class="tool-btn__icon-wrap">
+              <img src="./assets/tools/tool_brush.png" alt="" />
+              <span id="active-color-dot" class="tool-btn__color-dot"></span>
+            </span>
+            <span class="tool-btn__text">画笔</span>
+          </button>
+          <button class="tool-btn" type="button" data-tool="eraser" role="tab" aria-selected="false">
+            <span class="tool-btn__icon-wrap">
+              <img src="./assets/tools/tool_eraser.png" alt="" />
+            </span>
+            <span class="tool-btn__text">橡皮</span>
+          </button>
+          <button class="tool-btn" type="button" data-tool="sticker" role="tab" aria-selected="false">
+            <span class="tool-btn__icon-wrap">
+              <img src="./assets/tools/tool_sticker.png" alt="" />
+            </span>
+            <span class="tool-btn__text">贴纸</span>
+          </button>
+        </div>
+      </section>
+    </footer>
+
+    <!-- 完成留念对照卡片 -->
+    <div id="result-layer" class="result-layer" hidden role="dialog" aria-modal="true" aria-labelledby="result-prop-name">
+      <div class="result-card">
+        <span class="result-tag">一起画完了</span>
+        <h2 id="result-prop-name" class="result-name">银杏叶</h2>
+
+        <div class="result-compare">
+          <div class="result-tile">
+            <div class="result-img-box">
+              <img id="result-original-img" class="result-img" alt="原物参考" />
+            </div>
+            <span class="result-cap">原物</span>
+          </div>
+          <div class="result-tile">
+            <div class="result-img-box result-img-box--sketch">
+              <img id="result-sketch-img" class="result-img" alt="我的画" />
+            </div>
+            <span class="result-cap">我的画</span>
+          </div>
+        </div>
+
+        <div class="result-memory">
+          <span class="result-memory__label">我还记得</span>
+          <p id="result-story" class="result-memory__text"></p>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-draw-next" class="secondary-pill" type="button">再画一件</button>
+          <button id="btn-accept-item" class="primary-pill" type="button">收下物品</button>
+        </div>
+        <button id="btn-result-close" class="text-link-btn" type="button">继续修改这幅画</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./doodle-model.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

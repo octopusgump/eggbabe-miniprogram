@@ -2,22 +2,6 @@
    GumpGame Design System v1.2 — 全局 Design Tokens（单一事实来源）
    对齐文档：docs/DESIGN_SYSTEM.md（375px 基准 px；按 1px = 2rpx 换算）
    ========================================================================== */
-@font-face {
-  font-family: "Nunito";
-  src: url("../assets/shared/fonts/nunito-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Fredoka";
-  src: url("../assets/shared/fonts/fredoka-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   /* Brand */
   --eb-ink: #002900;

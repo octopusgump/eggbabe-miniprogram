@@ -9,7 +9,7 @@
     <title>牧场推推乐 · 蛋宝宝</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script src="./wechat-h5-guard.js" data-lock-zoom></script>
-    <script type="module" crossorigin src="./assets/index-N7sYOXb_.js"></script>
+    <script type="module" crossorigin src="./assets/index-DsFe_o7f.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Dhmv_bH8.css">
   </head>
   <body>
@@ -33,12 +33,12 @@
           </div>
         </div>
         <div class="hud-right">
-          <div id="score-pill" class="hud-pill hud-pill--score">
-            <span id="live-score" class="hud-live-score">✦ 0</span>
-            <span class="hud-stars" aria-label="本关实时星级">
-              <span class="hud-star" data-hud-star="1">✦</span>
-              <span class="hud-star" data-hud-star="2">✦</span>
-              <span class="hud-star" data-hud-star="3">✦</span>
+          <div id="score-pill" class="hud-pill hud-pill--score" hidden>
+            <span id="live-score" class="hud-live-score">0</span>
+            <span class="hud-stars" hidden>
+              <span class="hud-star" data-hud-star="1"></span>
+              <span class="hud-star" data-hud-star="2"></span>
+              <span class="hud-star" data-hud-star="3"></span>
             </span>
           </div>
           <div id="count-pill" class="hud-pill hud-pill--count">
@@ -115,27 +115,27 @@
           <div class="eb-level-picker eb-level-picker--grid" role="group" aria-label="选择 6 个牧羊草场关卡">
             <button type="button" class="eb-level-chip is-active" data-level-pick="1">
               <span class="eb-level-chip__name">1 · 晨露青草坡</span>
-              <span class="eb-level-chip__meta">18只羊 <span class="eb-level-chip__stars">✧✧✧</span></span>
+              <span class="eb-level-chip__meta">18只羊</span>
             </button>
             <button type="button" class="eb-level-chip" data-level-pick="2">
               <span class="eb-level-chip__name">2 · 稻草弹弹场</span>
-              <span class="eb-level-chip__meta">22只羊 <span class="eb-level-chip__stars">✧✧✧</span></span>
+              <span class="eb-level-chip__meta">22只羊</span>
             </button>
             <button type="button" class="eb-level-chip" data-level-pick="3">
               <span class="eb-level-chip__name">3 · 松林牧羊径</span>
-              <span class="eb-level-chip__meta">26只羊 <span class="eb-level-chip__stars">✧✧✧</span></span>
+              <span class="eb-level-chip__meta">26只羊</span>
             </button>
             <button type="button" class="eb-level-chip" data-level-pick="4">
               <span class="eb-level-chip__name">4 · 清溪浅滩坡</span>
-              <span class="eb-level-chip__meta">30只羊 <span class="eb-level-chip__stars">✧✧✧</span></span>
+              <span class="eb-level-chip__meta">30只羊</span>
             </button>
             <button type="button" class="eb-level-chip" data-level-pick="5">
               <span class="eb-level-chip__name">5 · 微风加速道</span>
-              <span class="eb-level-chip__meta">36只羊 <span class="eb-level-chip__stars">✧✧✧</span></span>
+              <span class="eb-level-chip__meta">36只羊</span>
             </button>
             <button type="button" class="eb-level-chip" data-level-pick="6">
               <span class="eb-level-chip__name">6 · 云朵大游行</span>
-              <span class="eb-level-chip__meta">42只羊 <span class="eb-level-chip__stars">✧✧✧</span></span>
+              <span class="eb-level-chip__meta">42只羊</span>
             </button>
           </div>
           <div class="eb-card__actions">
@@ -151,8 +151,8 @@
         <div class="eb-modal__backdrop"></div>
         <div class="eb-card">
           <p id="result-tag" class="eb-card__eyebrow">第 1 关 · 晨露青草坡</p>
-          <h2 id="score" class="eb-card__score">入仓 0/18 · 得分 0 ✦</h2>
-          <p id="stars" class="eb-card__stars" aria-label="本局星级">✧✧✧</p>
+          <h2 id="score" class="eb-card__score">入仓 0/18 只羊</h2>
+          <p id="stars" class="eb-card__stars" hidden></p>
           <div id="reward-pill" class="eb-reward-pill" hidden></div>
           <p id="pet-reply" class="eb-card__reply"></p>
           <div class="eb-card__actions">

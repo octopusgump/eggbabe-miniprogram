@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>冰球对对碰 · 蛋宝宝</title>
+    <link rel="stylesheet" href="./tokens.css" />
+    <script src="./wechat-h5-guard.js" data-lock-zoom></script>
+    <script type="module" crossorigin src="./assets/index-Byfmzifq.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-UdbWBc3E.css">
+  </head>
+  <body class="joystick-right">
+    <div id="stage">
+      <canvas id="canvas"></canvas>
+
+      <!-- 独立访问顶栏（内嵌时自动隐藏） -->
+      <header id="standalone-header" class="eb-topbar">
+        <a id="btn-standalone-back" class="eb-topbar__back" href="../" data-i18n="backToRoom">← 返回</a>
+        <h1 class="eb-topbar__title" data-i18n="title">冰球对对碰</h1>
+        <span id="standalone-star-pill" class="eb-topbar__stars" hidden></span>
+      </header>
+
+      <!-- 顶部居中悬浮奶油胶囊计分板：[珊瑚圆点 0] 1:30 [雾青圆点 0] -->
+      <div id="scoreboard" class="scoreboard" aria-live="polite">
+        <span class="score-side">
+          <span class="score-dot score-dot--red" aria-hidden="true"></span>
+          <span id="score-red" class="score-num">0</span>
+        </span>
+        <span class="scoreboard__divider" aria-hidden="true"></span>
+        <span id="match-time" class="scoreboard__time">1:30</span>
+        <span class="scoreboard__divider" aria-hidden="true"></span>
+        <span class="score-side">
+          <span class="score-dot score-dot--blue" aria-hidden="true"></span>
+          <span id="score-blue" class="score-num">0</span>
+        </span>
+      </div>
+
+      <span id="online-rtt" class="online-rtt" hidden aria-live="off">🟢 --ms</span>
+
+      <!-- 强制横屏锁定遮罩（竖屏窄屏不可跳过，旋转横屏自动解锁继续） -->
+      <div id="portrait-lock" class="portrait-lock" role="alertdialog" aria-modal="true" hidden>
+        <div class="portrait-lock__card">
+          <div class="portrait-lock__icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="19" y="10" width="26" height="44" rx="6" />
+              <line x1="29" y1="47" x2="35" y2="47" />
+            </svg>
+          </div>
+          <h3 class="portrait-lock__title" data-i18n="rotateTitle">Rotate to Landscape</h3>
+          <p class="portrait-lock__desc" data-i18n="rotateHint">Turn your phone sideways to skate &amp; shoot!</p>
+        </div>
+      </div>
+
+      <!-- 冰上乱斗（Hockey Fight）迷你拔河进度条 -->
+      <div id="fight-hud" class="fight-hud" hidden aria-live="assertive">
+        <span class="fight-hud__label" data-i18n="fightPrompt">🐾 MASH SWING!</span>
+        <div class="fight-hud__track">
+          <div id="fight-meter-red" class="fight-hud__fill"></div>
+        </div>
+      </div>
+
+      <!-- 右上快捷控制 -->
+      <div class="fab-rail" data-i18n-aria="quickControls" aria-label="Quick Controls">
+        <button type="button" id="btn-sound" class="eb-fab" aria-pressed="true" data-i18n-aria="soundLabel" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          </svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        </button>
+        <button type="button" id="btn-pause" class="eb-fab" data-i18n-aria="pauseLabel" aria-label="Pause">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="9" y1="6" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 开球 / 加时 / 乱斗结果横幅 -->
+      <div id="match-banner" class="match-banner" hidden>开球！</div>
+
+      <!-- 巨幅动态倾斜 进球啦！演出 -->
+      <div id="goal-splash" class="goal-splash" hidden aria-live="assertive">
+        <div class="goal-splash__pill">
+          <span class="goal-ch" style="--i:0">进</span><span class="goal-ch" style="--i:1">球</span><span class="goal-ch" style="--i:2">啦</span><span class="goal-ch" style="--i:3">！</span>
+        </div>
+        <div id="goal-splash-sub" class="goal-splash__sub">珊瑚队破门！</div>
+      </div>
+
+      <!-- 操纵杆区（默认右手模式位于右下；在暂停菜单可切左手模式至左下） -->
+      <div class="left-dock">
+        <button type="button" id="btn-cpu-tactic" class="tactic-pill" title="切换战术">
+          ⚔️ 队友：进攻
+        </button>
+        <div id="hockey-stick" class="eb-stick" role="application" data-i18n-aria="joystickLabel" aria-label="Virtual Skating Joystick">
+          <span class="stick-dir stick-dir--up" aria-hidden="true">▲</span>
+          <span class="stick-dir stick-dir--down" aria-hidden="true">▼</span>
+          <span class="stick-dir stick-dir--left" aria-hidden="true">◀</span>
+          <span class="stick-dir stick-dir--right" aria-hidden="true">▶</span>
+          <div id="hockey-stick-knob" class="eb-stick__knob"></div>
+        </div>
+      </div>
+
+      <!-- 技能按钮区：常驻乱斗提示/狂点胶囊 + 专属滑冲 + 柔和珊瑚粉挥杆蓄力（默认右手模式位于左下） -->
+      <div class="right-dock">
+        <button type="button" id="btn-fight-tip" class="fight-tip-pill" data-i18n="fightTipBtn">
+          💢 Scrap
+        </button>
+        <div class="action-btn-row">
+          <button type="button" id="btn-dash" class="action-btn action-btn--dash" data-i18n-aria="dashAria" aria-label="Dash (Shift)">
+            <svg class="action-ring" viewBox="0 0 56 56" aria-hidden="true">
+              <circle class="action-ring__track action-ring__track--dash" cx="28" cy="28" r="24" />
+              <circle id="dash-ring-progress" class="action-ring__fill action-ring__fill--dash" cx="28" cy="28" r="24" />
+            </svg>
+            <span id="dash-btn-label" class="action-btn__label" data-i18n="dashLabel">滑冲</span>
+            <span class="action-btn__key" aria-hidden="true" hidden></span>
+          </button>
+          <button type="button" id="btn-swing" class="action-btn action-btn--swing" data-i18n-aria="swingAria" aria-label="挥杆蓄力">
+            <svg class="action-ring" viewBox="0 0 56 56" aria-hidden="true">
+              <circle class="action-ring__track" cx="28" cy="28" r="24" />
+              <circle id="swing-ring-progress" class="action-ring__fill action-ring__fill--swing" cx="28" cy="28" r="24" />
+            </svg>
+            <span class="action-btn__label" data-i18n="swingLabel">挥杆</span>
+            <span class="action-btn__sub" data-i18n="swingSub">蓄力</span>
+            <span class="action-btn__key" aria-hidden="true" hidden></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部极浅奶油胶囊按键提示（桌面可见，玩家开始移动几秒后自动淡隐） -->
+      <div id="controls-hint" class="controls-hint" aria-hidden="true">
+        方向键滑行 · 空格挥杆蓄力 · 左侧滑冲
+      </div>
+
+      <!-- 三步开局大厅：选择模式 → 对局设置 → 选择伙伴，以及独立房间休息室 -->
+      <div id="lobby-modal" class="modal-backdrop">
+        <div class="modal-card modal-card--lobby">
+          <div id="lobby-wizard-view" class="lobby-wizard">
+            <div class="modal-head">
+              <p class="modal-kicker" data-i18n="lobbyKicker">蛋宝宝 · 冰上派对</p>
+              <h2 class="modal-title" data-i18n="title">冰球对对碰</h2>
+            </div>
+
+            <div class="lobby-step-bar" aria-hidden="true">
+              <span class="step-dot is-active" data-step-dot="1"></span>
+              <span class="step-line" data-step-line="1"></span>
+              <span class="step-dot" data-step-dot="2"></span>
+              <span class="step-line" data-step-line="2"></span>
+              <span class="step-dot" data-step-dot="3"></span>
+            </div>
+
+            <!-- Panel 1: 选择模式 -->
+            <section id="lobby-step-select" class="lobby-step" data-step="1">
+              <p class="step-label" data-i18n="lobbyStepMode">Choose Mode</p>
+              <div class="mode-cards">
+                <button type="button" id="btn-pick-solo" class="mode-card" data-flow="solo">
+                  <span class="mode-card__icon mode-card__icon--solo" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 6l9.5 13.5a2.5 2.5 0 0 0 2 1H22" />
+                      <circle cx="9" cy="21" r="2.2" fill="currentColor" stroke="none" />
+                    </svg>
+                  </span>
+                  <span class="mode-card__title" data-i18n="lobbySoloCardTitle">Solo Play</span>
+                  <span class="mode-card__sub" data-i18n="lobbySoloCardSub">With AI</span>
+                </button>
+                <button type="button" id="btn-pick-online" class="mode-card" data-flow="online" hidden>
+                  <span class="mode-card__icon mode-card__icon--online" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="10.5" cy="10" r="3.5" />
+                      <path d="M4.5 20.5c0-3 2.7-5.2 6-5.2s6 2.2 6 5.2" />
+                      <circle cx="18.5" cy="11" r="2.7" />
+                      <path d="M18.5 15.8c2.6 0 4.8 1.8 4.8 4.2" />
+                    </svg>
+                  </span>
+                  <span class="mode-card__title" data-i18n="lobbyOnlineCardTitle">Friend Room</span>
+                  <span class="mode-card__sub" data-i18n="lobbyOnlineCardSub">Online Play</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Panel 2: 对局设置 -->
+            <section id="lobby-step-settings" class="lobby-step" data-step="2" hidden>
+              <div class="step-head">
+                <span class="step-head__spacer" aria-hidden="true"></span>
+                <span class="step-head__title" data-i18n="lobbyStepSettings">对局设置</span>
+                <span class="step-head__spacer" aria-hidden="true"></span>
+              </div>
+
+              <!-- Solo settings -->
+              <div id="settings-solo-col" class="lobby-opts-col">
+                <div class="picker-group">
+                  <span class="picker-label" data-i18n="modeLabel">Match</span>
+                  <div class="picker-row picker-row--2">
+                    <button type="button" class="pill-opt pill-opt--mode is-active" data-mode="2v2">
+                      <span data-i18n="mode2v2">2v2 Team</span>
+                      <small data-i18n="mode2v2Sub">With AI buddy</small>
+                    </button>
+                    <button type="button" class="pill-opt pill-opt--mode" data-mode="1v1">
+                      <span data-i18n="mode1v1">1v1 Duel</span>
+                      <small data-i18n="mode1v1Sub">Solo face-off</small>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="picker-group">
+                  <span class="picker-label" data-i18n="diffLabel">Difficulty</span>
+                  <div class="segmented-row" role="radiogroup">
+                    <button type="button" class="seg-opt" data-diff="easy" data-i18n="diffEasy">Chill</button>
+                    <button type="button" class="seg-opt is-active" data-diff="normal" data-i18n="diffNormal">Normal</button>
+                    <button type="button" class="seg-opt" data-diff="hard" data-i18n="diffHard">Pro</button>
+                  </div>
+                </div>
+
+                <div class="lobby-start-row">
+                  <button type="button" id="btn-solo-next" class="primary-btn" data-i18n="lobbyNext">Next →</button>
+                </div>
+              </div>
+
+              <!-- Online settings -->
+              <div id="settings-online-col" class="lobby-opts-col" hidden>
+                <div class="picker-group">
+                  <span class="picker-label" data-i18n="onlineActionLabel">Room Action</span>
+                  <div class="segmented-row segmented-row--2" role="tablist">
+                    <button type="button" id="tab-online-create" class="seg-opt is-active" role="tab" aria-selected="true" data-i18n="onlineCreateTab">Create Room</button>
+                    <button type="button" id="tab-online-join" class="seg-opt" role="tab" aria-selected="false" data-i18n="onlineJoinTab">Join Room</button>
+                  </div>
+                </div>
+
+                <div id="online-create-pane" class="online-pane">
+                  <div class="picker-group">
+                    <span class="picker-label" data-i18n="modeLabel">Match</span>
+                    <div class="segmented-row segmented-row--2" role="radiogroup">
+                      <button type="button" class="seg-opt is-active" data-online-mode="online-2v2" data-i18n="onlineMode2v2">2v2 · Friend + AI</button>
+                      <button type="button" class="seg-opt" data-online-mode="online-1v1" data-i18n="onlineMode1v1">1v1 · Duel</button>
+                    </div>
+                  </div>
+                  <div class="lobby-start-row">
+                    <button type="button" id="btn-online-create-next" class="primary-btn" data-i18n="lobbyNext">Next →</button>
+                  </div>
+                </div>
+
+                <div id="online-join-pane" class="online-pane" hidden>
+                  <div class="picker-group">
+                    <span class="picker-label" data-i18n="roomCodeLabel">Room</span>
+                    <input id="online-code-input" class="online-code-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" data-i18n-placeholder="roomCodePlaceholder" />
+                  </div>
+                  <div class="lobby-start-row">
+                    <button type="button" id="btn-online-join-next" class="primary-btn" data-i18n="lobbyNext">Next →</button>
+                  </div>
+                </div>
+
+                <p id="online-settings-status" class="online-status" role="status"></p>
+              </div>
+            </section>
+
+            <!-- Panel 3: 选择伙伴（5 位伙伴 + 5 条白话数值条） -->
+            <section id="lobby-step-pets" class="lobby-step" data-step="3" hidden>
+              <div class="step-head">
+                <button type="button" class="step-back-btn" data-go-step="2" data-i18n="lobbyBack">← Back</button>
+                <span class="step-head__title" data-i18n="lobbyStepPets">Choose Buddy</span>
+                <span class="step-head__spacer" aria-hidden="true"></span>
+              </div>
+
+              <div class="picker-row picker-row--2">
+                <button type="button" class="pet-card is-active" data-pet="yutu">
+                  <span class="pet-avatar-wrap"><img class="pet-avatar" data-avatar="yutu" alt="玉兔" /></span>
+                  <span class="pet-card__name" data-i18n="petYutu">玉兔</span>
+                </button>
+                <button type="button" class="pet-card" data-pet="koi">
+                  <span class="pet-avatar-wrap"><img class="pet-avatar" data-avatar="koi" alt="锦鲤" /></span>
+                  <span class="pet-card__name" data-i18n="petKoi">锦鲤</span>
+                </button>
+              </div>
+
+              <div id="pet-stats-card" class="pet-stats-card" aria-live="polite">
+                <div class="pet-stat-row">
+                  <span class="pet-stat-row__label" data-i18n="statSpeed">Speed</span>
+                  <span class="pet-stat-bar"><span id="stat-bar-speed" class="pet-stat-bar__fill"></span></span>
+                  <span id="stat-val-speed" class="pet-stat-row__val">--</span>
+                </div>
+                <div class="pet-stat-row">
+                  <span class="pet-stat-row__label" data-i18n="statPower">Power</span>
+                  <span class="pet-stat-bar"><span id="stat-bar-power" class="pet-stat-bar__fill"></span></span>
+                  <span id="stat-val-power" class="pet-stat-row__val">--</span>
+                </div>
+                <div class="pet-stat-row">
+                  <span class="pet-stat-row__label" data-i18n="statWeight">Sturdiness</span>
+                  <span class="pet-stat-bar"><span id="stat-bar-weight" class="pet-stat-bar__fill"></span></span>
+                  <span id="stat-val-weight" class="pet-stat-row__val">--</span>
+                </div>
+                <div class="pet-stat-row">
+                  <span class="pet-stat-row__label" data-i18n="statDash">Dash Wait</span>
+                  <span class="pet-stat-bar"><span id="stat-bar-dash" class="pet-stat-bar__fill"></span></span>
+                  <span id="stat-val-dash" class="pet-stat-row__val">--</span>
+                </div>
+                <div class="pet-stat-row">
+                  <span class="pet-stat-row__label" data-i18n="statReach">Stick Length</span>
+                  <span class="pet-stat-bar"><span id="stat-bar-reach" class="pet-stat-bar__fill"></span></span>
+                  <span id="stat-val-reach" class="pet-stat-row__val">--</span>
+                </div>
+              </div>
+
+              <p id="online-pets-status" class="online-status" role="status"></p>
+
+              <div class="lobby-start-row">
+                <button type="button" id="btn-step3-confirm" class="primary-btn" data-i18n="startMatch">🏒 Play Now</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- 独立房间休息室（无顶部模式 Tab） -->
+          <section id="online-lounge-view" class="online-lounge" hidden aria-live="polite">
+            <div class="lounge-top">
+              <div class="lounge-title-group">
+                <span class="lounge-code-text"><span data-i18n="roomCodeLabel">Room</span> <strong id="lounge-room-code">----</strong></span>
+                <span id="lounge-rtt-pill" class="lounge-rtt-pill">--ms</span>
+              </div>
+              <button type="button" id="btn-copy-invite" class="lounge-copy-btn" data-i18n="copyInvite">Copy Invite Link</button>
+            </div>
+
+            <div id="lounge-meta-readonly" class="lounge-meta-readonly">2v2 · 好友+AI</div>
+
+            <div class="lounge-teams">
+              <div class="team-col team-col--red">
+                <div class="team-col__head">
+                  <span class="score-dot score-dot--red" aria-hidden="true"></span>
+                  <span data-i18n="teamCoral">Coral</span>
+                </div>
+                <div id="lounge-slots-red" class="team-col__slots"></div>
+              </div>
+              <div class="team-col team-col--blue">
+                <div class="team-col__head">
+                  <span class="score-dot score-dot--blue" aria-hidden="true"></span>
+                  <span data-i18n="teamSeafoam">Seafoam</span>
+                </div>
+                <div id="lounge-slots-blue" class="team-col__slots"></div>
+              </div>
+            </div>
+
+            <div class="lounge-pet-strip">
+              <button type="button" class="lounge-pet-btn" data-lounge-pet="yutu">
+                <img data-avatar="yutu" alt="玉兔" />
+                <span data-i18n="petYutu">玉兔</span>
+              </button>
+              <button type="button" class="lounge-pet-btn" data-lounge-pet="koi">
+                <img data-avatar="koi" alt="锦鲤" />
+                <span data-i18n="petKoi">锦鲤</span>
+              </button>
+            </div>
+
+            <p id="online-status" class="online-status" role="status"></p>
+
+            <div class="lounge-actions">
+              <button type="button" id="btn-start-online" class="primary-btn" data-i18n="startOnline">🏒 Face Off</button>
+              <div id="lounge-waiting-tip" class="lounge-waiting-tip" hidden data-i18n="waitingHost">Waiting for host to start…</div>
+              <button type="button" id="btn-leave-room" class="ghost-btn lounge-leave-btn" data-i18n="leaveRoom">Leave</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 暂停菜单（内置操纵杆右手/左手切换设置） -->
+      <div id="pause-modal" class="modal-backdrop" hidden>
+        <div class="modal-card modal-card--sm">
+          <h2 class="modal-title" data-i18n="pauseTitle">Match Paused</h2>
+          <div class="picker-group">
+            <span class="picker-label" data-i18n="handLabel">Joystick Side</span>
+            <div class="segmented-row segmented-row--2" role="radiogroup">
+              <button type="button" class="seg-opt is-active" data-hand="right" data-i18n="handRight">Right</button>
+              <button type="button" class="seg-opt" data-hand="left" data-i18n="handLeft">Left</button>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-resume" class="primary-btn" data-i18n="resume">Resume</button>
+            <button type="button" id="btn-pause-restart" class="ghost-btn" data-i18n="restart">Restart Match</button>
+            <button type="button" id="btn-pause-lobby" class="ghost-btn" data-i18n="changeSetup">Change Buddy / Match</button>
+            <button type="button" id="btn-pause-room" class="ghost-btn" data-i18n="returnRoom">Back to Room</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 赛后结算弹窗 -->
+      <div id="result-modal" class="modal-backdrop" hidden>
+        <div class="modal-card modal-card--sm">
+          <p class="modal-kicker" data-i18n="resultKicker">本局结束</p>
+          <h2 id="result-title" class="modal-title">🏆 珊瑚队胜利！</h2>
+          <div id="result-score" class="result-score">3 - 1</div>
+          <div id="result-stars" class="result-stars" hidden></div>
+          <p id="result-hint" class="result-hint" hidden></p>
+          <div class="modal-actions">
+            <button type="button" id="btn-result-again" class="primary-btn" data-i18n="playAgain">Play Again</button>
+            <button type="button" id="btn-result-lobby" class="ghost-btn" data-i18n="changeSetup">Change Buddy / Match</button>
+            <button type="button" id="btn-result-room" class="ghost-btn" data-i18n="returnRoom">Back to Room</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

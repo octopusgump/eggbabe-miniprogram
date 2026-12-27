@@ -16,11 +16,11 @@ assert.equal(
   assets.resolveColoredPath(entry),
   '/assets/keepsakes/turnarounds/png/dried_tea_tag.png'
 );
-assert.equal(catalog.PROPS.length, 41);
+assert.equal(catalog.PROPS.length, 50);
 
 const lineDir = path.join(__dirname, '../../assets/keepsakes/turnarounds/line');
 const lineFiles = fs.readdirSync(lineDir).filter(name => name.endsWith('.png'));
-assert.equal(lineFiles.length, 41);
+assert.equal(lineFiles.length, 50);
 assert.equal(fs.readdirSync(lineDir).some(name => name.endsWith('.webp')), false, 'line 目录不得再保留 webp');
 catalog.PROPS.forEach(prop => {
   assert.ok(

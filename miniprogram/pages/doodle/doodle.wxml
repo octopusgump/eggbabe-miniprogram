@@ -320,6 +320,15 @@
             <text>{{(propLookGateHintVisible && propLookGateHintText) ? propLookGateHintText : propLookHint}}</text>
           </view>
         </view>
+        <view
+          wx:if="{{!propLookGateHintVisible}}"
+          class="prop-reroll-pill"
+          catchtap="onPropReroll"
+          aria-role="button"
+          aria-label="换一件"
+        >
+          <text>换一件</text>
+        </view>
       </view>
     </view>
   </view>
@@ -336,11 +345,32 @@
         <text class="prop-unlock-award-plus">+{{propAwardStars}}</text>
       </view>
       <view class="prop-unlock-reveal">
-        <image class="prop-unlock-image" src="{{propColoredSrc || propColoredPath}}" mode="aspectFit" binderror="onPropColoredError"></image>
+        <view wx:if="{{propUserSketchSrc}}" class="prop-unlock-compare">
+          <view class="prop-unlock-tile">
+            <view class="prop-unlock-img-box">
+              <image class="prop-unlock-image prop-unlock-image--pair" src="{{propColoredSrc || propColoredPath}}" mode="aspectFit" binderror="onPropColoredError"></image>
+            </view>
+            <text class="prop-unlock-cap">原物</text>
+          </view>
+          <view class="prop-unlock-tile">
+            <view class="prop-unlock-img-box prop-unlock-img-box--sketch">
+              <image class="prop-unlock-image prop-unlock-image--pair" src="{{propUserSketchSrc}}" mode="aspectFit"></image>
+            </view>
+            <text class="prop-unlock-cap">我的手稿</text>
+          </view>
+        </view>
+        <image wx:else class="prop-unlock-image" src="{{propColoredSrc || propColoredPath}}" mode="aspectFit" binderror="onPropColoredError"></image>
         <text class="prop-unlock-name">{{propDisplayName}}</text>
+        <text wx:if="{{propGiftLine}}" class="prop-unlock-gift">{{propGiftLine}}</text>
+        <view wx:if="{{propStory}}" class="prop-unlock-story-box">
+          <text class="prop-unlock-story">{{propStory}}</text>
+        </view>
       </view>
     </view>
-    <button class="prop-unlock-ok" bindtap="onPropUnlockOk">好的</button>
+    <view class="prop-unlock-actions">
+      <button class="prop-unlock-ok" bindtap="onPropUnlockOk">好的</button>
+      <button class="prop-unlock-next" bindtap="onPropReroll"><text class="button-label">再画一件</text></button>
+    </view>
   </view>
 
   <root-portal wx:if="{{exitConfirmVisible}}">

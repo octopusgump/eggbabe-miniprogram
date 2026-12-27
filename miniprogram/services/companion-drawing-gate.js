@@ -1,14 +1,15 @@
 const GRID_SIZE = 10;
-const MIN_STROKES = 5;
-const MIN_ACTIVE_MS = 5000;
-const MIN_CELLS = 5;
+const MIN_STROKES = 3;
+const MIN_ACTIVE_MS = 3000;
+const MIN_CELLS = 4;
+const MIN_PATH_LEN_NORM = 0.65;
 const IDLE_GAP_MS = 1200;
 const EGG_RX = 0.4;
 const EGG_RY = 0.46;
 const PAPER_INSET_X = 0;
 const PAPER_INSET_Y = 0;
 
-const INCOMPLETE_HINT = '再画一会儿，让我看得清楚一点。';
+const INCOMPLETE_HINT = '再画满 3 秒，让我看得清楚一点～';
 
 function cellIndex(normalizedPoint, options) {
   if (!normalizedPoint) return -1;
@@ -43,6 +44,8 @@ function createTracker() {
     activeMs: 0,
     cells: new Set(),
     lastActiveAt: null,
+    lastPoint: null,
+    pathLenNorm: 0,
     trackingStroke: false
   };
 }
@@ -50,6 +53,7 @@ function createTracker() {
 function beginStroke(tracker, tool) {
   if (!tracker || tool === 'sticker') return null;
   tracker.strokeSerial += 1;
+  tracker.lastPoint = null;
   const strokeId = tracker.strokeSerial;
   if (tool === 'brush') {
     tracker.activeStrokeIds.add(strokeId);
@@ -65,6 +69,15 @@ function trackPoint(tracker, tool, point, options) {
   if (tool === 'brush') {
     const index = cellIndex(point, options);
     if (index >= 0) tracker.cells.add(index);
+    const x = Number(point.x);
+    const y = Number(point.y);
+    if (Number.isFinite(x) && Number.isFinite(y)) {
+      if (tracker.lastPoint) {
+        const dist = Math.hypot(x - tracker.lastPoint.x, y - tracker.lastPoint.y);
+        if (Number.isFinite(dist) && dist > 0) tracker.pathLenNorm += dist;
+      }
+      tracker.lastPoint = { x, y };
+    }
   }
 }
 
@@ -80,6 +93,7 @@ function trackActiveElapsed(tracker, timestamp) {
 function endStroke(tracker, strokeId, tool, cancelled) {
   if (!tracker) return;
   tracker.trackingStroke = false;
+  tracker.lastPoint = null;
   if (tool === 'brush' && cancelled && strokeId) tracker.activeStrokeIds.delete(strokeId);
 }
 
@@ -92,7 +106,8 @@ function snapshot(tracker) {
   return {
     strokes: tracker ? tracker.activeStrokeIds.size : 0,
     activeMs: tracker ? tracker.activeMs : 0,
-    cells: tracker ? tracker.cells.size : 0
+    cells: tracker ? tracker.cells.size : 0,
+    pathLenNorm: tracker ? tracker.pathLenNorm : 0
   };
 }
 
@@ -102,7 +117,7 @@ function rebuildFromOperations(operations, options) {
     if (!operation || operation.type !== 'stroke' || operation.tool !== 'brush') return;
     const strokeId = beginStroke(tracker, 'brush');
     (operation.points || []).forEach(point => trackPoint(tracker, 'brush', point, options));
-    tracker.activeMs += Math.max(0, ((operation.points || []).length - 1) * 3200);
+    tracker.activeMs += Math.max(0, ((operation.points || []).length - 1) * 1500);
     endStroke(tracker, strokeId, 'brush', false);
     operation.gateStrokeId = strokeId;
   });
@@ -111,9 +126,10 @@ function rebuildFromOperations(operations, options) {
 
 function evaluate(tracker) {
   const metrics = snapshot(tracker);
-  const ok = metrics.strokes >= MIN_STROKES
-    && metrics.activeMs >= MIN_ACTIVE_MS
-    && metrics.cells >= MIN_CELLS;
+  const enoughStrokes = metrics.strokes >= MIN_STROKES;
+  const enoughCells = metrics.cells >= MIN_CELLS;
+  const enoughEffort = metrics.activeMs >= MIN_ACTIVE_MS || metrics.pathLenNorm >= MIN_PATH_LEN_NORM;
+  const ok = enoughStrokes && enoughCells && enoughEffort;
   return Object.assign({ ok, hint: ok ? '' : INCOMPLETE_HINT }, metrics);
 }
 
@@ -122,6 +138,7 @@ module.exports = {
   MIN_STROKES,
   MIN_ACTIVE_MS,
   MIN_CELLS,
+  MIN_PATH_LEN_NORM,
   INCOMPLETE_HINT,
   cellIndex,
   createTracker,

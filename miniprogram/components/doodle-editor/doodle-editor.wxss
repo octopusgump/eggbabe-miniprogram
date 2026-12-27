@@ -37,8 +37,9 @@
 .prop-chrome-stack--above-scrim { z-index: 145; }
 .prop-chrome-stack-spacer { flex: 0 0 auto; height: 0; padding: 20rpx 24rpx 12rpx; box-sizing: content-box; min-height: calc(26rpx * 1.2 + 28rpx); pointer-events: none; }
 .prop-look-row { display: flex; flex-direction: row; justify-content: center; padding: 20rpx 24rpx 12rpx; pointer-events: none; overflow: visible; }
-.prop-look-chrome { position: relative; flex: 0 0 auto; display: flex; flex-direction: row; justify-content: center; pointer-events: none; overflow: visible; }
+.prop-look-chrome { position: relative; flex: 0 0 auto; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 16rpx; pointer-events: none; overflow: visible; }
 .prop-look-anchor { position: relative; display: inline-block; max-width: calc(100vw - 48rpx); overflow: visible; }
+.prop-reroll-pill { pointer-events: auto; padding: 14rpx 24rpx; border-radius: 999rpx; border: 1rpx solid rgba(53, 72, 60, 0.12); background: rgba(255, 255, 255, 0.92); color: #35483C; font-size: 26rpx; font-weight: 500; line-height: 1.2; box-shadow: 0 4rpx 16rpx rgba(54, 71, 61, 0.08); box-sizing: border-box; }
 .page--prop-unlock .prop-chrome-stack { visibility: hidden; pointer-events: none; }
 .canvas-action-button { width: 112rpx; height: 112rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; border: 0; border-radius: 0; background: transparent; color: #536047; box-shadow: none; transition: transform 180ms ease, opacity 180ms ease, color 180ms ease; }
 .canvas-action-button + .canvas-action-button { border-top: 1rpx solid #E5E3DF; }
@@ -183,15 +184,26 @@
 .prop-finish-btn { position: absolute; z-index: 40; left: 50%; bottom: calc(var(--prop-finish-btn-bottom, 210rpx) + env(safe-area-inset-bottom)); width: 560rpx; max-width: calc(100% - 96rpx); height: var(--prop-finish-btn-height, 96rpx); margin: 0; padding: 0; border: 0; border-radius: 999rpx; background: #002900; color: #FFF; font-size: 30rpx; font-weight: 600; line-height: var(--prop-finish-btn-height, 96rpx); text-align: center; transform: translateX(-50%); box-shadow: 0 8rpx 24rpx rgba(0, 41, 0, 0.12); }
 
 .prop-unlock-layer { position: fixed; z-index: 120; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: env(safe-area-inset-top) 48rpx calc(48rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: #F8F7EF; }
-.prop-unlock-stack { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0 0 56rpx; flex-shrink: 0; }
+.prop-unlock-stack { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0 0 40rpx; flex-shrink: 0; }
 .prop-unlock-reveal { display: flex; flex-direction: column; align-items: center; width: 100%; flex-shrink: 0; transform: scale(0.52); opacity: 0; }
 .prop-unlock-layer--active .prop-unlock-reveal { animation: prop-unlock-pop 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.prop-unlock-compare { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 24rpx; width: 100%; max-width: 640rpx; }
+.prop-unlock-tile { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.prop-unlock-img-box { width: 100%; height: 260rpx; padding: 20rpx; box-sizing: border-box; border-radius: 28rpx; background: #FFFFFF; box-shadow: 0 8rpx 24rpx rgba(0, 41, 0, 0.06); display: flex; align-items: center; justify-content: center; }
+.prop-unlock-img-box--sketch { background: #F7EEE5; border: 2rpx dashed rgba(53, 72, 60, 0.16); }
 .prop-unlock-image { width: 52vw; height: 52vw; max-height: 480rpx; }
-.prop-unlock-name { margin-top: 28rpx; color: #002900; font-size: 40rpx; font-weight: 700; line-height: 1.3; }
-.prop-unlock-award { position: relative; width: 150rpx; height: 150rpx; margin: 0 0 32rpx; pointer-events: none; flex-shrink: 0; }
+.prop-unlock-image--pair { width: 100%; height: 100%; max-height: 220rpx; }
+.prop-unlock-cap { margin-top: 12rpx; color: rgba(53, 72, 60, 0.68); font-size: 24rpx; font-weight: 500; line-height: 1.2; }
+.prop-unlock-name { margin-top: 24rpx; color: #002900; font-size: 40rpx; font-weight: 700; line-height: 1.3; }
+.prop-unlock-gift { margin-top: 10rpx; color: rgba(53, 72, 60, 0.78); font-size: 26rpx; line-height: 1.4; text-align: center; }
+.prop-unlock-story-box { width: 100%; max-width: 620rpx; margin-top: 20rpx; padding: 20rpx 26rpx; box-sizing: border-box; border-radius: 24rpx; background: #FFF6F5; }
+.prop-unlock-story { display: block; color: #80625D; font-size: 26rpx; line-height: 1.55; text-align: center; }
+.prop-unlock-award { position: relative; width: 150rpx; height: 150rpx; margin: 0 0 24rpx; pointer-events: none; flex-shrink: 0; }
 .prop-unlock-award-plus { position: absolute; left: 100%; top: 50%; margin-left: 26rpx; margin-top: -34rpx; color: #FFDD79; font-size: 44rpx; font-weight: 700; line-height: 68rpx; white-space: nowrap; text-shadow: 0 2rpx 8rpx rgba(72, 50, 12, 0.35); transform-origin: 30% 60%; animation: prop-unlock-award-plus 0.85s cubic-bezier(0.2, 0.9, 0.3, 1) 0.88s both; }
 .prop-unlock-award--reduced .prop-unlock-award-plus { animation: none; opacity: 1; transform: none; }
-.prop-unlock-ok { width: 560rpx; max-width: 100%; height: 96rpx; margin-top: 0; flex-shrink: 0; border: 0; border-radius: 999rpx; background: #002900; color: #FFF; font-size: 30rpx; font-weight: 600; line-height: 96rpx; }
+.prop-unlock-actions { display: flex; flex-direction: column; align-items: center; gap: 20rpx; width: 560rpx; max-width: 100%; flex-shrink: 0; }
+.prop-unlock-ok { width: 100%; height: 96rpx; margin-top: 0; flex-shrink: 0; border: 0; border-radius: 999rpx; background: #002900; color: #FFF; font-size: 30rpx; font-weight: 600; line-height: 96rpx; }
+.prop-unlock-next { width: 100%; height: 84rpx; margin: 0; flex-shrink: 0; border: 2rpx solid rgba(0, 41, 0, 0.16); border-radius: 999rpx; background: rgba(255, 255, 255, 0.92); color: #002900; font-size: 28rpx; font-weight: 600; line-height: 80rpx; }
 
 @keyframes prop-unlock-pop {
   0% { opacity: 0; transform: scale(0.52) translateY(48rpx); }

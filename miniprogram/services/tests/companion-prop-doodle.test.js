@@ -110,12 +110,36 @@ const canvas = require('../../utils/canvas-2d');
     assert.equal(editor.data.propUnlockVisible, true);
     assert.equal(editor.data.propAwardStars, 10);
     assert.equal(editor.data.propAwardVisible, true);
+    assert.equal(editor.data.propUserSketchSrc, '/tmp/prop-drawing.png', '解锁层须本地展示我的手稿对比');
+    assert.ok(editor.data.propStory, '解锁层须带出物件小故事');
     assert.equal(emitted, undefined);
     await editor.onPropUnlockOk();
     assert.equal(emitted.kind, 'prop');
     assert.equal(emitted.propId, 'dried_tea_tag');
     assert.equal(emitted.image, undefined, '一次性临摹不向房间传递画作文件');
     assert.equal('image' in emitted, false);
+
+    // 再画一件：结算当前 +10✦ 并切换至不同道具，重新开始看一看
+    const rerollEditor = createEditor();
+    rerollEditor.gateTracker = buildPassingTracker();
+    rerollEditor.artLayer = {};
+    rerollEditor.companionCompleting = false;
+    let rerollEmitted;
+    rerollEditor.getOpenerEventChannel = () => ({
+      emit(name, payload) {
+        assert.equal(name, 'companionDrawingCompleted');
+        rerollEmitted = payload;
+      }
+    });
+    assert.equal((await rerollEditor.completeCompanionDrawing()).ok, true);
+    const prevPropId = rerollEditor.propEntry.id;
+    await rerollEditor.onPropReroll();
+    assert.equal(rerollEmitted.propId, prevPropId, '再画一件前须先结算当前道具');
+    assert.notEqual(rerollEditor.propEntry.id, prevPropId, '再画一件须切换至不同道具');
+    assert.equal(rerollEditor.data.propUnlockVisible, false);
+    assert.equal(rerollEditor.data.propPeekVisible, true);
+    assert.equal(rerollEditor.data.propUserSketchSrc, '');
+    clearTimeout(rerollEditor.propPeekTimer);
 
     const adapter = require('../iaa-star-unlock-adapter');
     adapter.configureRoom('prop-no-draft');

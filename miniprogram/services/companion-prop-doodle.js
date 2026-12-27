@@ -100,6 +100,9 @@ function attach(definition) {
       propColoredPath: coloredPath,
       propFallbackColoredPath: legacyColored || coloredPath,
       propDisplayName: this.propEntry ? this.propEntry.name : '',
+      propStory: this.propEntry && this.propEntry.story ? this.propEntry.story : '',
+      propGiftLine: '「这个小道具，送给你。」',
+      propUserSketchSrc: '',
       propLookHint: propChallenge.lookHintText(propChallenge.MANUAL_LOOKS),
       propSessionLookRemaining: propChallenge.MANUAL_LOOKS,
       propSketchSrc: sketchPath,
@@ -313,26 +316,85 @@ function attach(definition) {
     this.startPropPeek({ countsAgainstManual: true });
   };
 
-  definition.onPropUnlockOk = async function onPropUnlockOk() {
-    if (!this.data.propUnlockVisible || this.propCompletingExit) return;
-    this.propCompletingExit = true;
-    this.clearPropUnlockAward();
+  definition.settlePendingPropCompletion = async function settlePendingPropCompletion() {
     const payload = this.pendingPropCompletion;
-    if (payload) {
-      try {
-        const viewResult = await companionAdapter.getRoomStarView();
-        if (viewResult.ok) {
-          const settlement = await companionAdapter.recordPropDrawingComplete(viewResult.data, payload.id);
-          if (settlement.ok) payload.awardedStars = Number(settlement.awardedStars) || 0;
-        }
-      } catch (error) {
-        payload.awardedStars = 0;
+    if (!payload) return null;
+    try {
+      const viewResult = await companionAdapter.getRoomStarView();
+      if (viewResult.ok) {
+        const settlement = await companionAdapter.recordPropDrawingComplete(viewResult.data, payload.id);
+        if (settlement.ok) payload.awardedStars = Number(settlement.awardedStars) || 0;
       }
+    } catch (error) {
+      payload.awardedStars = 0;
     }
     const channel = this.getOpenerEventChannel && this.getOpenerEventChannel();
     const signal = propCompletionSignal(payload);
     if (channel && channel.emit && signal) channel.emit('companionDrawingCompleted', signal);
     this.pendingPropCompletion = null;
+    return signal;
+  };
+
+  definition.onPropReroll = async function onPropReroll() {
+    if (!this.companionPropMode || this.propCompletingExit || this.propRerolling) return;
+    if (this.data.propPeekVisible || this.data.propPeekAnimating) return;
+    this.propRerolling = true;
+    try {
+      if (this.data.propUnlockVisible && this.pendingPropCompletion) {
+        this.clearPropUnlockAward();
+        await this.settlePendingPropCompletion();
+      }
+      if (this.currentStroke) this.finishStroke();
+      const prevId = this.propEntry && this.propEntry.id;
+      const nextEntry = propCatalog.pickRandom(companionAdapter.getRoomScope(), { excludeId: prevId });
+      if (!nextEntry) return;
+      this.propEntry = nextEntry;
+      this.gateTracker = drawingGate.createTracker();
+      this.gateStrokeId = null;
+      this.propSession = propChallenge.createSession();
+      this.pendingPropCompletion = null;
+      this.dirty = false;
+      if (this.shellArt) this.shellArt.operations = [];
+      this.undoStack = [];
+      this.redoStack = [];
+      this.currentStroke = null;
+      const sketchPath = propAssets.resolveLinePath(nextEntry);
+      const coloredPath = propAssets.resolveColoredPath(nextEntry);
+      const legacyColored = nextEntry.colorFile
+        ? `${propAssets.LEGACY_COLOR_ROOT}${nextEntry.colorFile}`
+        : '';
+      this.setData({
+        propSketchPath: sketchPath,
+        propColoredPath: coloredPath,
+        propFallbackColoredPath: legacyColored || coloredPath,
+        propSketchSrc: sketchPath,
+        propColoredSrc: coloredPath,
+        propDisplayName: nextEntry.name,
+        propStory: nextEntry.story || '',
+        propGiftLine: '「这个小道具，送给你。」',
+        propUserSketchSrc: '',
+        propLookHint: propChallenge.lookHintText(propChallenge.MANUAL_LOOKS),
+        propSessionLookRemaining: propChallenge.MANUAL_LOOKS,
+        propUnlockVisible: false,
+        propUnlockActive: false,
+        propAwardVisible: false,
+        propFinishVisible: false,
+        canUndo: false,
+        canClear: false
+      }, () => {
+        if (this.artLayer && this.artLayer.context && typeof this.renderArt === 'function') this.renderArt();
+        this.startPropPeek({ countsAgainstManual: false });
+      });
+    } finally {
+      this.propRerolling = false;
+    }
+  };
+
+  definition.onPropUnlockOk = async function onPropUnlockOk() {
+    if (!this.data.propUnlockVisible || this.propCompletingExit) return;
+    this.propCompletingExit = true;
+    this.clearPropUnlockAward();
+    await this.settlePendingPropCompletion();
     companionAdapter.setCompanionDraft(null);
     this.savedForReturn = true;
     this.leaveEditor({ saved: true });
@@ -362,6 +424,7 @@ function attach(definition) {
   definition.onCanvasTouchEnd = function onCanvasTouchEnd(event) {
     if (originalTouchEnd) originalTouchEnd.call(this, event);
     if (!this.companionPropMode || !this.gateTracker) return;
+    if (this.data.activeTool === 'brush') drawingGate.trackActiveElapsed(this.gateTracker, Date.now());
     drawingGate.endStroke(this.gateTracker, this.gateStrokeId, this.data.activeTool, false);
     this.gateStrokeId = null;
   };
@@ -455,6 +518,9 @@ function attach(definition) {
       propUnlockActive: true,
       propFinishVisible: false,
       toolPanelOpen: false,
+      propUserSketchSrc: image,
+      propStory: (this.propEntry && this.propEntry.story) || '',
+      propGiftLine: '「这个小道具，送给你。」',
       propAwardStars: rewardStars,
       propAwardVisible: rewardStars > 0
     }, () => {

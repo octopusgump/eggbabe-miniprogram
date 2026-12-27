@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>蛋宝宝 · 积木叠叠屋</title>
+  <script src="./wechat-h5-guard.js"></script>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="sw-shell">
+    <header class="sw-topbar">
+      <button class="sw-pill-btn" id="sw-back-btn" type="button">← 返回</button>
+      <div class="sw-title-group">
+        <h1 class="sw-title">积木叠叠屋</h1>
+      </div>
+      <div class="sw-hud-right">
+        <button class="sw-pet-btn" id="sw-pet-toggle" type="button" aria-label="切换监工角色">⇄ 锦鲤</button>
+        <button class="sw-icon-btn" id="sw-sound-btn" type="button" aria-pressed="true" title="音效开关" aria-label="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <section class="sw-metrics" aria-label="筑屋实时指标">
+      <div class="sw-metric-card">
+        <span class="sw-metric-label">层高目标</span>
+        <strong class="sw-metric-val" id="sw-floor-val">0 / 10 层</strong>
+      </div>
+      <div class="sw-metric-card">
+        <span class="sw-metric-label">剩余时间</span>
+        <strong class="sw-metric-val" id="sw-time-val">60s</strong>
+      </div>
+      <div class="sw-metric-card">
+        <span class="sw-metric-label">连击严合</span>
+        <strong class="sw-metric-val" id="sw-combo-val">x0</strong>
+      </div>
+    </section>
+
+    <div class="sw-stage-card">
+      <canvas id="sw-canvas" width="760" height="900" aria-label="积木叠叠屋物理舞台，轻触屏幕放下吊钩上的木屋模块"></canvas>
+
+      <div class="sw-cheer-bar" id="sw-cheer-bar">
+        <img class="sw-cheer-avatar" id="sw-pet-avatar" src="./media/avatar_yutu.png" alt="玉兔助威">
+        <div class="sw-cheer-copy">
+          <span class="sw-cheer-name" id="sw-pet-name">玉兔 · 筑屋监工</span>
+          <p class="sw-cheer-line" id="sw-pet-line">看准吊钩摆到正上方，轻点屏幕落下一层小木屋！</p>
+        </div>
+      </div>
+
+      <div class="sw-result-overlay" id="sw-result-overlay" hidden>
+        <div class="sw-result-card">
+          <span class="sw-result-badge" id="sw-result-badge">筑屋完工</span>
+          <h2 class="sw-result-title" id="sw-result-title">搭起 8 层暖木小楼！</h2>
+          <p class="sw-result-sub" id="sw-result-sub">总分 0 · 严丝合缝 0 次 · 最高连击 x0</p>
+          <div class="sw-result-actions">
+            <button class="sw-btn sw-btn--primary" id="sw-again-btn" type="button">再搭一栋</button>
+            <button class="sw-btn sw-btn--ghost" id="sw-exit-btn" type="button">返回</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="sw-footer">
+      <button class="sw-drop-cta" id="sw-drop-btn" type="button">落下一层</button>
+    </footer>
+  </main>
+
+  <script type="module" src="./play.js"></script>
+</body>
+</html>

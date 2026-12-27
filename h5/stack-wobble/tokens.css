@@ -1,0 +1,146 @@
+/* ==========================================================================
+   GumpGame Design System v1.2 — 全局 Design Tokens（单一事实来源）
+   对齐文档：docs/DESIGN_SYSTEM.md（375px 基准 px；按 1px = 2rpx 换算）
+   ========================================================================== */
+:root {
+  /* Brand */
+  --eb-ink: #002900;
+  --eb-ink-pressed: #001A00;
+  --eb-ink-border-soft: rgba(0, 41, 0, 0.24);
+  --eb-egg-green: #9DB65B;
+  --eb-egg-yellow: #EDE78E;
+  --eb-egg-pink: #F4B9AE;
+
+  /* Neutral（功能页表面与文字） */
+  --eb-text: #1A1A1A;
+  --eb-text-muted: #5C5C5C;
+  --eb-text-faint: #8C8C88;
+  --eb-canvas: #FFFFFF;
+  --eb-page: #FAFAF8;
+  --eb-hairline: #E5E3DF;
+  --eb-hairline-strong: #CFCBC4;
+  --eb-ink-surface: #E5EBE5;
+
+  /* Craft（起居室 / 牧场沉浸场景暖手作 HUD · 对齐 v2.2 极浅平光平面风格） */
+  --eb-cream-glass: rgba(246, 239, 228, 0.94);
+  --eb-oak-border: rgba(164, 134, 98, 0.24);
+  --gg-wall-sage: #C9D5C0;
+  --gg-floor-oak: #C89B6E;
+  --gg-furniture-milk: #F9F6F0;
+  --gg-furniture-oak: #E2C9A6;
+  --gg-pill-cream: #F6EFE4;
+  --gg-pill-cream-glass: rgba(246, 239, 228, 0.94);
+  --gg-pill-text: #2C2F2C;
+  --gg-pill-border: rgba(164, 134, 98, 0.22);
+  --gg-pill-shadow: 0 4px 14px rgba(64, 48, 36, 0.10), inset 0 1px 0 rgba(255, 253, 248, 0.90);
+  --gg-pill-holo-glow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 4px 16px rgba(182, 162, 232, 0.34), 0 0 18px rgba(246, 200, 178, 0.30);
+  --gg-shadow-cocoa: rgba(64, 48, 36, 0.32);
+  --gg-shadow-cocoa-flat: radial-gradient(ellipse at 50% 50%, rgba(64, 48, 36, 0.32) 0%, rgba(64, 48, 36, 0.32) 93%, rgba(64, 48, 36, 0) 99%);
+  --gg-pet-shadow-soft-day: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(58, 40, 26, 0.30) 0%, rgba(58, 40, 26, 0.20) 48%, rgba(58, 40, 26, 0.08) 76%, rgba(58, 40, 26, 0) 100%);
+  --gg-pet-shadow-contact-day: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(40, 26, 16, 0.42) 0%, rgba(40, 26, 16, 0.28) 50%, rgba(40, 26, 16, 0.08) 80%, rgba(40, 26, 16, 0) 100%);
+  --gg-pet-shadow-soft-night-lit: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(42, 27, 15, 0.34) 0%, rgba(42, 27, 15, 0.22) 48%, rgba(42, 27, 15, 0.08) 78%, rgba(42, 27, 15, 0) 100%);
+  --gg-pet-shadow-contact-night-lit: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(30, 18, 10, 0.46) 0%, rgba(30, 18, 10, 0.30) 52%, rgba(30, 18, 10, 0.08) 82%, rgba(30, 18, 10, 0) 100%);
+  --gg-pet-shadow-soft-night: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(16, 22, 36, 0.36) 0%, rgba(16, 22, 36, 0.23) 48%, rgba(16, 22, 36, 0.08) 78%, rgba(16, 22, 36, 0) 100%);
+  --gg-pet-shadow-contact-night: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10, 14, 26, 0.48) 0%, rgba(10, 14, 26, 0.30) 52%, rgba(10, 14, 26, 0.08) 82%, rgba(10, 14, 26, 0) 100%);
+
+  /* Semantic */
+  --eb-green-surface: #F5F8ED;
+  --eb-green-on-tint: #54632C;
+  --eb-yellow-surface: #FAFAEF;
+  --eb-yellow-on-tint: #6E6B35;
+  --eb-pink-surface: #FFF6F5;
+  --eb-pink-on-tint: #80625D;
+  --eb-error: #D9463C;
+  --eb-error-surface: #FDECEA;
+  --eb-error-on-solid: #FFFFFF;
+
+  /* Overlay */
+  --eb-backdrop: rgba(18, 28, 19, 0.46);
+  --eb-notice-bg: rgba(18, 21, 18, 0.72);
+  --eb-notice-bg-alert: rgba(39, 27, 23, 0.78);
+  --eb-notice-border: rgba(255, 255, 255, 0.16);
+  --eb-notice-text: #FFFFFF;
+
+  /* World（GumpGame 绘本场景底色与线框） */
+  --eb-world-ice-ground: #A3C5CC;
+  --eb-world-ice-shade: #98C1CA;
+  --eb-world-meadow-ground: #A6C78D;
+  --eb-world-sand-ground: #E8DFC8;
+  --eb-world-night-sky: #243140;
+  --eb-world-chalk-white: #FFF2E2;
+  --eb-world-chalk-line: #FFF5E4;
+  --eb-world-ink-outline: #342E2A;
+
+  /* Signal（高饱和关键交互目标：门 / 球门 / 阵营 / 触发点，≤ 5% 面积独占） */
+  --eb-signal-orange: #F26D2E;
+  --eb-signal-coral: #DD433E;
+  --eb-signal-cyan: #00A0AA;
+  --eb-signal-gold: #F2B830;
+
+  /* Albedo（动物与角色自然固有色基准） */
+  --eb-albedo-capybara: #9E5E44;
+  --eb-albedo-snake: #4D9E5B;
+  --eb-albedo-sheep-wool: #F5F2EB;
+  --eb-albedo-yutu-fur: #F3EFE6;
+  --eb-albedo-eye-dot: #1A1D1F;
+  --eb-albedo-ground-shadow: rgba(90, 122, 132, 0.36);
+
+  /* Legibility（浅底与场景文字黑衬保护） */
+  --eb-legibility-ink-backing: #181C1E;
+  --eb-legibility-pill-backing: rgba(24, 28, 30, 0.72);
+  --eb-legibility-text: #FFF5E4;
+  --eb-legibility-dark-label: #303739;
+
+  /* Shadows */
+  --eb-shadow-raised: 0 1px 2px rgba(0, 41, 0, 0.06), 0 2px 4px rgba(0, 41, 0, 0.04);
+  --eb-shadow-floating: 0 4px 12px rgba(0, 41, 0, 0.10);
+  --eb-shadow-warm-floating: 0 6px 18px rgba(74, 52, 30, 0.12), inset 0 1px 0 rgba(255, 253, 248, 0.85);
+  --eb-shadow-sheet: 0 24px 64px rgba(0, 41, 0, 0.24);
+  --eb-shadow-notice: 0 4px 12px rgba(0, 0, 0, 0.18);
+  --eb-text-shadow-world-title: 2px 3px 0 #181C1E;
+  --eb-text-shadow-world-hud: 1px 2px 0 #181C1E;
+
+  /* Typography（Google Fonts OFL 1.1 本地自托管，完全去除 PingFang SC） */
+  --eb-font: "Nunito", "SF Pro Rounded", ui-rounded, system-ui, -apple-system, sans-serif;
+  --eb-font-display: "Fredoka", "Nunito", "SF Pro Rounded", ui-rounded, system-ui, sans-serif;
+
+  /* Radii */
+  --eb-radius-card: 16px;
+  --eb-radius-sheet: 24px;
+  --eb-radius-pill: 999px;
+  --eb-radius-egg: 50% 50% 50% 50% / 58% 58% 42% 42%;
+
+  /* Spacing Scale */
+  --eb-space-xs: 4px;
+  --eb-space-sm: 8px;
+  --eb-space-md: 12px;
+  --eb-space-lg: 16px;
+  --eb-space-xl: 20px;
+  --eb-space-2xl: 24px;
+
+  /* Borders & Component Metrics */
+  --eb-border-hairline: 0.5px;
+  --eb-border-outline: 1.5px;
+  --eb-nav-height: 56px;
+
+  /* Z-index Layers */
+  --eb-z-base: 0;
+  --eb-z-hud: 20;
+  --eb-z-drawer: 100;
+  --eb-z-sheet: 600;
+  --eb-z-modal: 900;
+  --eb-z-notice: 1000;
+
+  /* Embedded #activity-player: parent back btn (42px circle ~14px inset) + clearance */
+  --gg-embed-back-btn-size: 42px;
+  --gg-embed-back-safe-margin: 52px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

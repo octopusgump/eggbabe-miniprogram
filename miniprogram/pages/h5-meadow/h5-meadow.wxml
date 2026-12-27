@@ -1,0 +1,34 @@
+<view class="meadow-h5-page">
+  <web-view wx:if="{{src}}" src="{{src}}" bindmessage="onMessage" binderror="onWebviewError"></web-view>
+  <block wx:else>
+    <nav-bar title="牧场推推乐" show-back="{{true}}" fallback-url="/pages/iaa-activities/iaa-activities"></nav-bar>
+    <view class="meadow-fallback">
+      <image class="meadow-fallback__icon" src="{{iconUrl}}" mode="aspectFit"></image>
+      <text class="meadow-fallback__title">牧场推推乐</text>
+      <text class="meadow-fallback__desc">
+        {{loadError ? '刚才的地址暂时无法打开，请检查服务是否已启动或域名是否已加入业务域名。' : '6 关 3D 赶羊玩法位于仓库 h5/meadow-pushers/，通过微信 web-view 加载 H5 地址即可游玩。'}}
+      </text>
+
+      <view wx:if="{{localDemoEnabled}}" class="meadow-dev-box">
+        <text class="meadow-dev-box__label">开发预览（需勾选「不校验合法域名」）</text>
+        <view class="meadow-dev-cmd">
+          <text class="meadow-dev-cmd__text">{{serveCmd}}</text>
+          <view class="meadow-dev-cmd__copy" bindtap="onCopyServeCmd" aria-role="button" aria-label="复制启动命令">复制</view>
+        </view>
+        <input
+          class="meadow-dev-input"
+          value="{{previewUrlInput}}"
+          placeholder="http://127.0.0.1:4173/index.html"
+          bindinput="onPreviewInput"
+        />
+        <button class="meadow-btn meadow-btn--primary" bindtap="onOpenPreviewUrl">
+          <text class="button-label">打开牧场推推乐</text>
+        </button>
+      </view>
+
+      <button class="meadow-btn meadow-btn--ghost" bindtap="onBack">
+        <text class="button-label">返回活动列表</text>
+      </button>
+    </view>
+  </block>
+</view>

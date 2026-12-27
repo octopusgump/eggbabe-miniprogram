@@ -27,6 +27,7 @@ module.exports = {
   // 上线 H5 后填写已加入微信小程序“业务域名”的 HTTPS 地址。
   birthCardH5Url: '',
   birthCardApiBase: '',
+  meadowPushersH5Url: '',
   miniProgramCodeUrl: '',
   subscriptionTemplateIds: { hatchDay: '', hatchSoon: '' },
   // 听你说 DeepSeek：仅在有配置时真调；密钥走环境/本地覆盖，勿提交仓库。

@@ -7,7 +7,13 @@ stars.resetRoomStarView('AVAILABLE');
 
 (async () => {
   const view = await pageModel.buildViewAsync();
-  assert.equal(view.playable.length, 5);
+  assert.equal(view.playable.length, 6);
+  const meadow = view.playable.find(row => row.key === 'meadow');
+  assert.ok(meadow, '活动列表须包含牧场推推乐');
+  assert.equal(meadow.title, '牧场推推乐');
+  assert.equal(meadow.route, '/pages/h5-meadow/h5-meadow');
+  assert.equal(meadow.ctaText, '去玩');
+  assert.equal(meadow.disabled, false);
   assert.equal(view.comingSoon.length, 1);
   assert.equal(view.comingSoon[0].title, '交友');
   assert.equal(view.comingSoon[0].phaseTag, '下期');

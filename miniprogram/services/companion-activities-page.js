@@ -30,6 +30,20 @@ function row(key, title, icon, options) {
       modalLines: options.modalLines || []
     };
   }
+  if (options.ctaText) {
+    return {
+      key,
+      title,
+      icon,
+      disabled: false,
+      ctaText: options.ctaText,
+      ctaWide: Boolean(options.ctaWide),
+      route: options.route || '',
+      comingSoon: false,
+      dimmed: false,
+      earn: false
+    };
+  }
   if (options.earn) {
     return { key, title, icon, disabled: false, ctaPrefix: '赚', ctaSuffix: '10', ctaWide: false, route: options.route || '', comingSoon: false, dimmed: false, earn: true, cost: 10 };
   }
@@ -66,7 +80,11 @@ function buildView(starBalance) {
       }),
       row('meet', '遇见你', assets.icons.meet, { route: '', cost: 20 }),
       row('travel', '旅行', assets.icons.travel, { route: '', cost: 20 }),
-      row('work', '打工', assets.icons.work, { earn: true, route: '', cost: 10 })
+      row('work', '打工', assets.icons.work, { earn: true, route: '', cost: 10 }),
+      row('meadow', '牧场推推乐', assets.icons.meadow, {
+        route: '/pages/h5-meadow/h5-meadow',
+        ctaText: '去玩'
+      })
     ],
     comingSoon: [
       row('friend', '交友', assets.icons.friend, {

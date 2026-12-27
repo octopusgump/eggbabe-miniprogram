@@ -8,6 +8,7 @@ module.exports = {
     meet: `${ROOT}/ui_activity_icon_meet_80_v01.png`,
     travel: `${ROOT}/ui_activity_icon_travel_80_v01.png`,
     work: `${ROOT}/ui_activity_icon_work_80_v01.png`,
+    meadow: `${ROOT}/ui_activity_icon_meadow_80_v01.png`,
     friend: `${ROOT}/ui_activity_icon_friend_80_v01.png`
   }
 };

@@ -12,8 +12,8 @@
   var LOOK_DURATION_MS = 5000;
   var MANUAL_LOOKS = 3;
   var GRID_SIZE = 10;
-  var MIN_STROKES = 3;
-  var MIN_ACTIVE_MS = 2500;
+  var MIN_STROKES = 1;
+  var MIN_ACTIVE_MS = 0;
   var MIN_CELLS = 4;
   var IDLE_GAP_MS = 1200;
 

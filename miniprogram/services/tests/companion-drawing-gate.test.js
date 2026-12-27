@@ -18,7 +18,33 @@ for (let index = 0; index < 3; index += 1) {
 }
 
 let result = gate.evaluate(tracker);
-assert.equal(result.ok, true, '三笔、三秒（含正常换笔衔接）、四格应通过');
+assert.equal(result.ok, true, '三笔、四格、无时长限制应通过');
+
+const zeroDuration = gate.createTracker();
+[
+  { x: 0.30, y: 0.30 },
+  { x: 0.42, y: 0.30 },
+  { x: 0.30, y: 0.42 }
+].forEach((point, index) => {
+  const strokeId = gate.beginStroke(zeroDuration, 'brush');
+  gate.trackPoint(zeroDuration, 'brush', point, { paper: true });
+  if (index === 2) gate.trackPoint(zeroDuration, 'brush', { x: 0.42, y: 0.42 }, { paper: true });
+  gate.endStroke(zeroDuration, strokeId, 'brush', false);
+});
+assert.equal(zeroDuration.activeMs, 0);
+assert.equal(gate.evaluate(zeroDuration).ok, true, '达到笔数与格数时，0ms 应直接通过');
+
+const oneStrokeOutline = gate.createTracker();
+const outlineId = gate.beginStroke(oneStrokeOutline, 'brush');
+[
+  { x: 0.42, y: 0.32 },
+  { x: 0.55, y: 0.32 },
+  { x: 0.55, y: 0.55 },
+  { x: 0.42, y: 0.55 },
+  { x: 0.42, y: 0.32 }
+].forEach(point => gate.trackPoint(oneStrokeOutline, 'brush', point, { paper: true }));
+gate.endStroke(oneStrokeOutline, outlineId, 'brush', false);
+assert.equal(gate.evaluate(oneStrokeOutline).ok, true, '一笔画完且覆盖足够格数时应直接通过');
 
 const pathFallback = gate.createTracker();
 const paths = [

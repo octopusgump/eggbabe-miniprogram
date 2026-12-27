@@ -1,6 +1,6 @@
 const GRID_SIZE = 10;
-const MIN_STROKES = 3;
-const MIN_ACTIVE_MS = 3000;
+const MIN_STROKES = 1;
+const MIN_ACTIVE_MS = 0;
 const MIN_CELLS = 4;
 const MIN_PATH_LEN_NORM = 0.65;
 const IDLE_GAP_MS = 1200;
@@ -9,7 +9,7 @@ const EGG_RY = 0.46;
 const PAPER_INSET_X = 0;
 const PAPER_INSET_Y = 0;
 
-const INCOMPLETE_HINT = '再画满 3 秒，让我看得清楚一点～';
+const INCOMPLETE_HINT = '再画一会儿，让我看得清楚一点。';
 
 function cellIndex(normalizedPoint, options) {
   if (!normalizedPoint) return -1;

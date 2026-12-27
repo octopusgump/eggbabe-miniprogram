@@ -38,6 +38,26 @@ const ops = [
 const validTracker = model.rebuildGateFromOperations(ops, 0);
 assert.equal(model.evaluateSketchGate(validTracker).ok, true, '3 笔且覆盖多格应通过门禁');
 
+const tinyTap = model.rebuildGateFromOperations([
+  { type: 'stroke', tool: 'brush', points: [{ x: 0.5, y: 0.5 }] }
+], 0);
+assert.equal(model.evaluateSketchGate(tinyTap).ok, false, '单点误触覆盖不足 4 格不应通过');
+
+const oneStrokeOutline = model.rebuildGateFromOperations([
+  {
+    type: 'stroke',
+    tool: 'brush',
+    points: [
+      { x: 0.42, y: 0.32 },
+      { x: 0.55, y: 0.32 },
+      { x: 0.55, y: 0.55 },
+      { x: 0.42, y: 0.55 },
+      { x: 0.42, y: 0.32 }
+    ]
+  }
+], 0);
+assert.equal(model.evaluateSketchGate(oneStrokeOutline).ok, true, '一笔画完且覆盖足够格数、0ms 应直接通过');
+
 // 4. 合规禁用词与品牌隔离扫描（HTML / JS / CSS）
 const forbiddenTerms = ['GumpGame', 'GumpGump', '星星', '多宝格', '解锁', '掉落', '稀有度', '每日任务', '奖励', '集齐'];
 const filesToScan = ['index.html', 'app.js', 'doodle-model.js', 'styles.css'];
